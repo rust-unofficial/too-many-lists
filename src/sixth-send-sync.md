@@ -70,12 +70,17 @@ Well, I lied to you when I said raw pointers have only one safety guard: this is
 unsafe impl<T: Send> Send for LinkedList<T> {}
 unsafe impl<T: Sync> Sync for LinkedList<T> {}
 
-unsafe impl<'a, T: Send> Send for Iter<'a, T> {}
+unsafe impl<'a, T: Sync> Send for Iter<'a, T> {}
 unsafe impl<'a, T: Sync> Sync for Iter<'a, T> {}
 
 unsafe impl<'a, T: Send> Send for IterMut<'a, T> {}
 unsafe impl<'a, T: Sync> Sync for IterMut<'a, T> {}
 ```
+
+Why does `Iter` need `T: Sync` for `Send`? Moving the iterator to another
+thread lets that thread obtain shared references to the elements. A shared
+reference `&T` is `Send` only when `T` is `Sync`. By contrast, `IterMut`
+yields exclusive references, so moving it requires `T: Send`.
 
 Note that we have to write *unsafe impl* here: these are *unsafe traits*! Unsafe code (like concurrency libraries) gets to rely on us only implementing these traits correctly! Since there's no actual code, the guarantee we're making is just that, yes, we are indeed safe to Send or Share between threads!
 
