@@ -331,6 +331,10 @@ struct Node {
 }
 ```
 
+We chose the variant named `More` just as we chose `Empty`. A `Link` is
+`Link::Empty` at the end of the list, or `Link::More(node)` when there's
+another node. We could have called `More` something else, like `Next`.
+
 Because `List` is a struct with a single field, its size is the same as that
 field. Yay zero-cost abstractions!
 
