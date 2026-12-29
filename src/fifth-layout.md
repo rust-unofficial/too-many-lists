@@ -436,10 +436,15 @@ lifetime `'a`,  and that `push` and `pop` borrows *self* for that lifetime.
 That's *weird* but Rust can look at each part of our code *individually* and
 it doesn't see any rules being broken.
 
-But as soon as we try to actually *use* the list, the compiler quickly goes 
-"yep you've borrowed `self` mutably for `'a`, so you can't use `self` anymore
-until the end of `'a`" but *also* "because you contain `'a`, it must be valid
-for the entire list's existence".
+Look at the two places we wrote `'a`. In `List<'a, T>` it's the lifetime of
+the reference we can store in `tail`. In `pop(&'a mut self)` it's how long
+we borrow the *whole list*. We've tied those two lifetimes together!
+
+Even if we replace the body of `pop` with `None`, its signature still
+requires that long borrow. When we call `push` next, we need a second
+mutable borrow while the first is still active. With `&mut self` each call
+could borrow the list for a shorter time, but then we're back to the
+problem of storing the reference in `tail`.
 
 It's *nearly* a contradiction but there *is* one solution: as soon as you `push`
 or `pop`, the list "pins" itself in place and can't be accessed anymore. It has
