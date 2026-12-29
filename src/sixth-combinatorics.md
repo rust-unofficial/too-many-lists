@@ -54,6 +54,12 @@ Next up, iterators. Unlike all of our previous lists we've *finally* unlocked th
 
 So in addition to `next` and `size_hint`, we're going to support `next_back` and `len`.
 
+Where does the lifetime in `Iter<'a, T>` come from? With the lifetimes
+spelled out, `fn iter(&self) -> Iter<T>` is
+`fn iter<'a>(&'a self) -> Iter<'a, T>`. The iterator borrows the list for
+`'a`. Its links are raw pointers, so `PhantomData<&'a T>` tells the compiler
+about that shared borrow even though the iterator stores no references.
+
 The vigilant among you might notice that IterMut seems a lot more sketchy with double-ended iteration, but it's actually still sound!
 
 ... god this is gonna be a lot of boilerplate. Maybe I should really write a macro... no, no, that's still a worse fate.
