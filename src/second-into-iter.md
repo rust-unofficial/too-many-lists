@@ -29,9 +29,15 @@ iterator each collection should endeavour to implement:
 * IterMut - `&mut T`
 * Iter - `&T`
 
-We actually already have all the tools to implement
-IntoIter using List's interface: just call `pop` over and over. As such, we'll
-just implement IntoIter as a newtype wrapper around List:
+We can get the next owned element by calling `pop`. So why not implement
+`Iterator` directly on `List`? That would make the list itself a consuming
+iterator. Instead, let's make the choice to consume it explicit by calling
+`into_iter`.
+
+We'll use a *newtype*: a tuple struct with one field. `IntoIter<T>` owns
+the list, so the remaining list is all the state it needs between calls to
+`next`. Later, `Iter` and `IterMut` will keep track of their position without
+popping any nodes.
 
 
 ```rust ,ignore
